@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Training Fee Details</title>
+<style>
+  :root{
+    --navy:#1f3864;
+    --navy-dark:#152a4d;
+    --teal:#0f766e;
+    --teal-light:#14b8a6;
+    --gold:#c9a227;
+    --bg-1:#eef3f8;
+    --bg-2:#e3ecf5;
+    --card:#ffffff;
+    --ink:#1e293b;
+    --muted:#64748b;
+    --border:#e2e8f0;
+    --error:#dc2626;
+    --success:#0f9d58;
+    --radius:16px;
+    --shadow: 0 10px 30px -10px rgba(31,56,100,0.25);
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(20,184,166,0.10), transparent),
+      radial-gradient(1000px 500px at 110% 10%, rgba(31,56,100,0.10), transparent),
+      linear-gradient(160deg, var(--bg-1), var(--bg-2));
+    color:var(--ink);
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding: clamp(16px, 4vw, 48px) 16px 60px;
+  }
+
+  .wrap{ width:100%; max-width:560px; }
+
+  /* ---------- Institution header ---------- */
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:22px;
+    animation: fadeDown .6s ease both;
+  }
+  .brand-badge{
+    width:52px; height:52px; border-radius:14px;
+    background:linear-gradient(135deg, var(--navy), var(--teal));
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: var(--shadow);
+    flex-shrink:0;
+  }
+  .brand-badge svg{ width:28px; height:28px; }
+  .brand-text h1{
+    margin:0; font-size:1.05rem; font-weight:700; color:var(--navy); letter-spacing:.2px;
+  }
+  .brand-text p{
+    margin:2px 0 0; font-size:.8rem; color:var(--muted);
+  }
+
+  /* ---------- Card ---------- */
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow: var(--shadow);
+    border:1px solid rgba(31,56,100,0.06);
+    overflow:hidden;
+    animation: riseIn .55s cubic-bezier(.2,.7,.2,1) both;
+  }
+
+  .card-header{
+    background:linear-gradient(120deg, var(--navy) 0%, #234a86 55%, var(--teal) 130%);
+    padding: 30px 28px 26px;
+    position:relative;
+    overflow:hidden;
+  }
+  .card-header::after{
+    content:"";
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 2px, transparent 2px 26px);
+    pointer-events:none;
+  }
+  .card-header .eyebrow{
+    color: rgba(255,255,255,.75);
+    font-size:.72rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    font-weight:600;
+    margin:0 0 6px;
+  }
+  .card-header h2{
+    color:#fff;
+    margin:0;
+    font-size:1.55rem;
+    font-weight:800;
+    letter-spacing:.3px;
+  }
+  .card-header p{
+    color: rgba(255,255,255,.85);
+    margin:8px 0 0;
+    font-size:.85rem;
+  }
+  .gold-line{
+    height:3px; width:56px; border-radius:3px;
+    background: linear-gradient(90deg, var(--gold), #f1d78a);
+    margin-top:14px;
+  }
+
+  form{ padding: 26px 26px 8px; }
+
+  .field{
+    margin-bottom:20px;
+    position:relative;
+  }
+  .field label{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:.82rem;
+    font-weight:600;
+    color:var(--navy);
+    margin-bottom:7px;
+  }
+  .field label .req{ color:var(--error); }
+  .field label svg{ width:16px; height:16px; color:var(--teal); flex-shrink:0; }
+
+  .input-shell{
+    position:relative;
+    display:flex;
+    align-items:center;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="number"]{
+    width:100%;
+    padding: 13px 14px;
+    font-size:.95rem;
+    font-family:inherit;
+    color:var(--ink);
+    background:#f8fafc;
+    border:1.5px solid var(--border);
+    border-radius:10px;
+    outline:none;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    -webkit-appearance:none;
+    appearance:none;
+  }
+
+  .amount-shell input[type="number"]{ padding-left:34px; }
+  .amount-shell .rupee{
+    position:absolute; left:13px; font-weight:700; color:var(--teal); font-size:1rem; pointer-events:none;
+  }
+
+  input:hover{ border-color:#cbd5e1; }
+  input:focus{
+    border-color: var(--teal-light);
+    background:#fff;
+    box-shadow: 0 0 0 4px rgba(20,184,166,0.14);
+  }
+
+  .field.invalid input{
+    border-color: var(--error);
+    background:#fef2f2;
+    box-shadow: 0 0 0 4px rgba(220,38,38,0.08);
+  }
+  .error-msg{
+    display:none;
+    align-items:center;
+    gap:5px;
+    font-size:.76rem;
+    color:var(--error);
+    margin-top:6px;
+    font-weight:500;
+  }
+  .field.invalid .error-msg{ display:flex; animation: shake .35s ease; }
+
+  .hint{
+    font-size:.72rem;
+    color:var(--muted);
+    margin-top:5px;
+  }
+
+  .submit-btn{
+    width:100%;
+    margin-top:8px;
+    padding:15px 18px;
+    font-size:.95rem;
+    font-weight:700;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:#fff;
+    background: linear-gradient(120deg, var(--teal), var(--navy));
+    background-size:180% 180%;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    box-shadow: 0 12px 24px -8px rgba(15,118,110,0.45);
+    transition: transform .15s ease, box-shadow .15s ease, background-position .5s ease;
+  }
+  .submit-btn:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 16px 30px -8px rgba(15,118,110,0.55);
+    background-position:100% 0;
+  }
+  .submit-btn:active{ transform: translateY(0); }
+  .submit-btn:disabled{ opacity:.75; cursor:not-allowed; transform:none; }
+
+  .spinner{
+    width:18px; height:18px;
+    border:2.5px solid rgba(255,255,255,.4);
+    border-top-color:#fff;
+    border-radius:50%;
+    animation: spin .7s linear infinite;
+    display:none;
+  }
+  .submit-btn.loading .spinner{ display:inline-block; }
+  .submit-btn.loading .btn-text{ opacity:.85; }
+
+  .footer-note{
+    text-align:center;
+    font-size:.72rem;
+    color:var(--muted);
+    padding: 16px 26px 24px;
+  }
+  .footer-note strong{ color:var(--navy); }
+
+  /* ---------- Success overlay ---------- */
+  .success-overlay{
+    position:fixed; inset:0;
+    background: rgba(15,30,55,0.55);
+    backdrop-filter: blur(4px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    z-index:50;
+    animation: fadeIn .25s ease;
+  }
+  .success-overlay.show{ display:flex; }
+
+  .success-card{
+    background:#fff;
+    border-radius:20px;
+    max-width:420px;
+    width:100%;
+    padding: 34px 28px 28px;
+    text-align:center;
+    box-shadow: 0 30px 60px -15px rgba(0,0,0,0.35);
+    animation: popIn .45s cubic-bezier(.2,.8,.3,1.3) both;
+  }
+  .check-circle{
+    width:76px; height:76px;
+    margin:0 auto 18px;
+    border-radius:50%;
+    background: radial-gradient(circle at 30% 30%, #34d399, var(--success));
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 10px 22px -6px rgba(15,157,88,0.55);
+  }
+  .check-circle svg{ width:38px; height:38px; }
+  .check-circle path{
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+    animation: draw .5s ease .25s forwards;
+  }
+  .success-card h3{
+    margin:0 0 6px; color:var(--navy); font-size:1.15rem; font-weight:800;
+  }
+  .success-card > p.sub{ margin:0 0 20px; color:var(--muted); font-size:.85rem; }
+
+  .receipt{
+    text-align:left;
+    background:#f8fafc;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:16px 18px;
+    margin-bottom:22px;
+  }
+  .receipt-row{
+    display:flex; justify-content:space-between; gap:12px;
+    padding:7px 0;
+    font-size:.85rem;
+    border-bottom:1px dashed var(--border);
+  }
+  .receipt-row:last-child{ border-bottom:none; }
+  .receipt-row span:first-child{ color:var(--muted); }
+  .receipt-row span:last-child{ font-weight:700; color:var(--navy); text-align:right; }
+
+  .success-card .close-btn{
+    width:100%;
+    padding:12px 16px;
+    border:none;
+    border-radius:10px;
+    background: var(--navy);
+    color:#fff;
+    font-weight:700;
+    font-size:.85rem;
+    letter-spacing:.4px;
+    cursor:pointer;
+    transition: background .15s ease;
+  }
+  .success-card .close-btn:hover{ background: var(--navy-dark); }
+
+  .status-banner{
+    display:none;
+    align-items:center;
+    gap:8px;
+    font-size:.8rem;
+    font-weight:600;
+    padding:10px 14px;
+    border-radius:10px;
+    margin: 0 26px 18px;
+  }
+  .status-banner.show{ display:flex; }
+  .status-banner.error{ background:#fef2f2; color:var(--error); border:1px solid #fecaca; }
+
+  @keyframes fadeDown{ from{opacity:0; transform:translateY(-10px);} to{opacity:1; transform:translateY(0);} }
+  @keyframes riseIn{ from{opacity:0; transform:translateY(18px) scale(.98);} to{opacity:1; transform:translateY(0) scale(1);} }
+  @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+  @keyframes popIn{ from{opacity:0; transform:scale(.85);} to{opacity:1; transform:scale(1);} }
+  @keyframes shake{ 10%,90%{transform:translateX(-1px);} 20%,80%{transform:translateX(2px);} 30%,50%,70%{transform:translateX(-4px);} 40%,60%{transform:translateX(4px);} }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+
+  @media (max-width:480px){
+    .card-header{ padding:26px 20px 22px; }
+    .card-header h2{ font-size:1.3rem; }
+    form{ padding:22px 18px 6px; }
+    .success-card{ padding:28px 20px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="brand">
+    <div class="brand-badge">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 3L2 8l10 5 10-5-10-5z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M22 8v6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>Training &amp; Placement Cell</h1>
+      <p>Fee Collection Portal · Academic Year 2026-27</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <p class="eyebrow">Please fill in your details</p>
+      <h2>TRAINING FEE DETAILS</h2>
+      <p>All fields marked with <strong style="color:#ffe08a;">*</strong> are mandatory. Please double-check before submitting.</p>
+      <div class="gold-line"></div>
+    </div>
+
+    <div id="statusBanner" class="status-banner error">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="statusBannerText">Something went wrong. Please try again.</span>
+    </div>
+
+    <form id="feeForm" novalidate>
+
+      <div class="field" id="field-date">
+        <label for="date">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M8 2v3M16 2v3M3.5 9h17M5 5h14a1.5 1.5 0 011.5 1.5V19a2 2 0 01-2 2H5.5A2.5 2.5 0 013 18.5V6.5A1.5 1.5 0 014.5 5z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          Date <span class="req">*</span>
+        </label>
+        <div class="input-shell">
+          <input type="date" id="date" name="date" required>
+        </div>
+        <div class="error-msg">Please select the date of payment</div>
+      </div>
+
+      <div class="field" id="field-usn">
+        <label for="usn">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M7 9h10M7 13h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          USN (University Seat Number) <span class="req">*</span>
+        </label>
+        <div class="input-shell">
+          <input type="text" id="usn" name="usn" placeholder="e.g. 1DS22CS045" autocomplete="off" required>
+        </div>
+        <div class="error-msg">Please enter a valid USN</div>
+        <div class="hint">Format: 10 characters, e.g. 1DS22CS045</div>
+      </div>
+
+      <div class="field" id="field-name">
+        <label for="name">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c1-3.5 4-5.5 7-5.5s6 2 7 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          Student Name <span class="req">*</span>
+        </label>
+        <div class="input-shell">
+          <input type="text" id="name" name="name" placeholder="Enter your full name" autocomplete="name" required>
+        </div>
+        <div class="error-msg">Please enter your full name</div>
+      </div>
+
+      <div class="field" id="field-amount">
+        <label for="amount">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 3h9M6 3c4 0 7 2 7 5s-3 5-7 5m0-10v14m0-4h9M6 8h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Training Fee Amount <span class="req">*</span>
+        </label>
+        <div class="input-shell amount-shell">
+          <span class="rupee">₹</span>
+          <input type="number" id="amount" name="amount" placeholder="0.00" min="1" step="0.01" required>
+        </div>
+        <div class="error-msg">Please enter a valid amount greater than 0</div>
+      </div>
+
+      <div class="field" id="field-utr">
+        <label for="utr">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="6" width="19" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 10.5h19" stroke="currentColor" stroke-width="1.6"/></svg>
+          UTR Number <span class="req">*</span>
+        </label>
+        <div class="input-shell">
+          <input type="text" id="utr" name="utr" placeholder="e.g. UTR2026081512345" autocomplete="off" required>
+        </div>
+        <div class="error-msg">Please enter the UTR / transaction reference number</div>
+        <div class="hint">Found in your payment confirmation SMS / bank app</div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">
+        <span class="spinner"></span>
+        <span class="btn-text">Submit Details</span>
+      </button>
+    </form>
+
+    <p class="footer-note">🔒 Your details are transmitted securely and recorded only for fee verification by <strong>Training &amp; Placement Cell</strong>.</p>
+  </div>
+</div>
+
+<!-- Success overlay -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-card">
+    <div class="check-circle">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h3>Training Fee Details Submitted Successfully</h3>
+    <p class="sub">Your payment record has been saved. Keep this for your reference.</p>
+    <div class="receipt">
+      <div class="receipt-row"><span>USN</span><span id="rUsn">—</span></div>
+      <div class="receipt-row"><span>Name</span><span id="rName">—</span></div>
+      <div class="receipt-row"><span>Amount</span><span id="rAmount">—</span></div>
+      <div class="receipt-row"><span>UTR</span><span id="rUtr">—</span></div>
+    </div>
+    <button class="close-btn" id="closeBtn">Submit Another Response</button>
+  </div>
+</div>
+
+<script>
+  /* =========================================================================
+     WHERE SUBMISSIONS ARE SAVED
+     -------------------------------------------------------------------------
+     Paste the Web App URL of your Google Apps Script deployment below.
+     (Full setup instructions are in the accompanying guide.)
+     Example: "https://script.google.com/macros/s/AKfycb.../exec"
+  ========================================================================== */
+  const ENDPOINT_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+
+  const form = document.getElementById('feeForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const successOverlay = document.getElementById('successOverlay');
+  const closeBtn = document.getElementById('closeBtn');
+  const statusBanner = document.getElementById('statusBanner');
+  const statusBannerText = document.getElementById('statusBannerText');
+
+  const fields = {
+    date: { el: document.getElementById('date'), wrap: document.getElementById('field-date') },
+    usn: { el: document.getElementById('usn'), wrap: document.getElementById('field-usn') },
+    name: { el: document.getElementById('name'), wrap: document.getElementById('field-name') },
+    amount: { el: document.getElementById('amount'), wrap: document.getElementById('field-amount') },
+    utr: { el: document.getElementById('utr'), wrap: document.getElementById('field-utr') },
+  };
+
+  // default date to today for convenience
+  fields.date.el.value = new Date().toISOString().split('T')[0];
+
+  function setInvalid(key, invalid){
+    fields[key].wrap.classList.toggle('invalid', invalid);
+  }
+
+  function validate(){
+    let valid = true;
+
+    if (!fields.date.el.value) { setInvalid('date', true); valid = false; }
+    else setInvalid('date', false);
+
+    const usnVal = fields.usn.el.value.trim();
+    if (!usnVal || usnVal.length < 5) { setInvalid('usn', true); valid = false; }
+    else setInvalid('usn', false);
+
+    const nameVal = fields.name.el.value.trim();
+    if (!nameVal || nameVal.length < 2 || !/[a-zA-Z]/.test(nameVal)) { setInvalid('name', true); valid = false; }
+    else setInvalid('name', false);
+
+    const amountVal = parseFloat(fields.amount.el.value);
+    if (!amountVal || amountVal <= 0) { setInvalid('amount', true); valid = false; }
+    else setInvalid('amount', false);
+
+    const utrVal = fields.utr.el.value.trim();
+    if (!utrVal || utrVal.length < 4) { setInvalid('utr', true); valid = false; }
+    else setInvalid('utr', false);
+
+    return valid;
+  }
+
+  Object.values(fields).forEach(f => {
+    f.el.addEventListener('input', () => setInvalid(
+      Object.keys(fields).find(k => fields[k].el === f.el), false
+    ));
+  });
+
+  function showStatusError(msg){
+    statusBannerText.textContent = msg;
+    statusBanner.classList.add('show');
+    setTimeout(() => statusBanner.classList.remove('show'), 6000);
+  }
+
+  function formatRupee(n){
+    return '₹ ' + Number(n).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    statusBanner.classList.remove('show');
+
+    if (!validate()) {
+      const firstInvalid = form.querySelector('.field.invalid input');
+      if (firstInvalid) firstInvalid.focus();
+      return;
+    }
+
+    const payload = {
+      date: fields.date.el.value,          // yyyy-mm-dd
+      usn: fields.usn.el.value.trim().toUpperCase(),
+      name: fields.name.el.value.trim(),
+      amount: parseFloat(fields.amount.el.value),
+      utr: fields.utr.el.value.trim().toUpperCase(),
+    };
+
+    submitBtn.classList.add('loading');
+    submitBtn.disabled = true;
+
+    try {
+      if (!ENDPOINT_URL || ENDPOINT_URL.includes('PASTE_YOUR')) {
+        throw new Error('CONFIG');
+      }
+
+      await fetch(ENDPOINT_URL, {
+        method: 'POST',
+        mode: 'no-cors', // Apps Script Web Apps commonly require this from a static page
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      // no-cors gives an opaque response, so we optimistically treat the request as sent.
+      document.getElementById('rUsn').textContent = payload.usn;
+      document.getElementById('rName').textContent = payload.name;
+      document.getElementById('rAmount').textContent = formatRupee(payload.amount);
+      document.getElementById('rUtr').textContent = payload.utr;
+
+      successOverlay.classList.add('show');
+      form.reset();
+      fields.date.el.value = new Date().toISOString().split('T')[0];
+
+    } catch (err) {
+      if (err.message === 'CONFIG') {
+        showStatusError('Form is not yet connected to a data source. See setup guide (ENDPOINT_URL).');
+      } else {
+        showStatusError('Could not submit right now. Please check your connection and try again.');
+      }
+    } finally {
+      submitBtn.classList.remove('loading');
+      submitBtn.disabled = false;
+    }
+  });
+
+  closeBtn.addEventListener('click', () => {
+    successOverlay.classList.remove('show');
+  });
+</script>tag:
+   ```js
+   const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbyD5cgKlzewb1603shg-D2wYoToA2I8IxfqH9DqoxYrImN50HS-GROlzTXu414tNg3O5w/exec";
+
+</body>
+</html>
